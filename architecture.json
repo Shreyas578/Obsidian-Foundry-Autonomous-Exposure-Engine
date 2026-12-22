@@ -1,0 +1,67 @@
+{
+  "kind": "layered",
+  "title": "Exposure Stage 1 Architecture",
+  "layers": [
+    {
+      "id": "clients",
+      "title": "Callers & Harness",
+      "items": [
+        { "id": "caller_feed", "label": "Feed (releases, advisories, exploited)" },
+        { "id": "caller_scanner", "label": "Scanner (deployment scans)" },
+        { "id": "caller_team", "label": "Team (own deployments, exposures)" },
+        { "id": "caller_ops", "label": "Ops (plans, changes, tokens, summary)" },
+        { "id": "caller_test", "label": "Test Harness (/health, /_test/*)" }
+      ]
+    },
+    {
+      "id": "http_layer",
+      "title": "HTTP API & Guard Pipeline (FastAPI / Uvicorn)",
+      "items": [
+        { "id": "auth_guard", "label": "1-3. Auth, Role & Path ID Checks" },
+        { "id": "strict_validator", "label": "4. Strict JSON, Schema & Header Validator" },
+        { "id": "idempotency_gate", "label": "5. Idempotency Replay & Reuse Gate" },
+        { "id": "clock_gate", "label": "6. Monotonic Day (stale_time) Gate" }
+      ]
+    },
+    {
+      "id": "domain_layer",
+      "title": "Domain Services",
+      "items": [
+        { "id": "version_engine", "label": "Version & Range Engine" },
+        { "id": "exposure_engine", "label": "Exposure Lifecycle & SLA Calculator" },
+        { "id": "risk_planner", "label": "Risk Scorer & Multi-Advisory Patch Planner" },
+        { "id": "transfer_service", "label": "Reset, Export & Validated Import Service" }
+      ]
+    },
+    {
+      "id": "storage_layer",
+      "title": "Crash-Safe Persistence (SQLite WAL)",
+      "items": [
+        { "id": "db_core", "label": "meta, teams, tokens, used_tokens, deployments" },
+        { "id": "db_vuln", "label": "releases, advisories, deployment_packages, exposures" },
+        { "id": "db_ops", "label": "plans, idempotency_records" }
+      ]
+    }
+  ],
+  "flows": [
+    { "from": "caller_feed", "to": "auth_guard", "label": "HTTP + Bearer" },
+    { "from": "caller_scanner", "to": "auth_guard", "label": "HTTP + Bearer" },
+    { "from": "caller_team", "to": "auth_guard", "label": "HTTP + Bearer" },
+    { "from": "caller_ops", "to": "auth_guard", "label": "HTTP + Bearer" },
+    { "from": "caller_test", "to": "transfer_service", "label": "HTTP (no auth)" },
+    { "from": "auth_guard", "to": "strict_validator", "label": "401/403/404 ok" },
+    { "from": "strict_validator", "to": "idempotency_gate", "label": "422 ok" },
+    { "from": "idempotency_gate", "to": "clock_gate", "label": "new key" },
+    { "from": "clock_gate", "to": "exposure_engine", "label": "state writes" },
+    { "from": "clock_gate", "to": "risk_planner", "label": "POST /plans" },
+    { "from": "exposure_engine", "to": "version_engine", "label": "compare/range" },
+    { "from": "risk_planner", "to": "version_engine", "label": "newer versions" },
+    { "from": "exposure_engine", "to": "db_vuln", "label": "atomic commit" },
+    { "from": "risk_planner", "to": "db_ops", "label": "save plan" },
+    { "from": "idempotency_gate", "to": "db_ops", "label": "lookup/save" },
+    { "from": "auth_guard", "to": "db_core", "label": "token lookup" },
+    { "from": "transfer_service", "to": "db_core", "label": "atomic replace/dump" },
+    { "from": "transfer_service", "to": "db_vuln", "label": "atomic replace/dump" },
+    { "from": "transfer_service", "to": "db_ops", "label": "atomic replace/dump" }
+  ]
+}

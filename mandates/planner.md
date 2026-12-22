@@ -1,5 +1,5 @@
 Harness: codex
-Model: <YOUR_PLANNER_MODEL>
+Model: anthropic/nvidia_nim/nvidia/nemotron-3-super-120b-a12b
 
 # Planner Mandate
 

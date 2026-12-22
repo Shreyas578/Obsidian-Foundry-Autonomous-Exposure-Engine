@@ -1,5 +1,5 @@
 Harness: claude-code
-Model: <YOUR_BUILDER_MODEL>
+Model: anthropic/nvidia_nim/nvidia/nemotron-3-super-120b-a12b
 
 # Builder Mandate
 
