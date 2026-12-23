@@ -1,5 +1,5 @@
-Harness: codex
-Model: anthropic/nvidia_nim/nvidia/nemotron-3-super-120b-a12b
+Harness: antigravity
+Model: Gemini Helium
 
 # Planner Mandate
 

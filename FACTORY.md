@@ -4,9 +4,9 @@
 
 | Seat | Role | Harness | Model |
 | :--- | :--- | :--- | :--- |
-| `@planner` | Spec analysis, architecture, task breakdown | `codex` | `anthropic/nvidia_nim/nvidia/nemotron-3-super-120b-a12b` |
-| `@builder` | Implementation, `Dockerfile`, `RUN.md`, fixes | `claude-code` | `anthropic/nvidia_nim/nvidia/nemotron-3-super-120b-a12b` |
-| `@verifier` | Spec audit, local testing, container check | `codex` | `anthropic/nvidia_nim/nvidia/nemotron-3-super-120b-a12b` |
+| `@planner` | Spec analysis, architecture, task breakdown | `antigravity` | `Gemini Helium` |
+| `@builder` | Implementation, `Dockerfile`, `RUN.md`, fixes | `antigravity` | `Gemini Helium` |
+| `@verifier` | Spec audit, local testing, container check | `antigravity` | `Gemini Helium` |
 
 ## 2. Design Choices
 - **3-Seat Separation of Concerns**: Separating planning, building, and verification prevents rubber-stamping and ensures every stage is audited against the spec before sign-off.
@@ -15,7 +15,7 @@
 ## 3. Cost & Time
 - **Stage Reached**: `stage-1/` (13/13 `pytest` checks passed, verified hands-off).
 - **Total Wall-Clock Time**: ~57 minutes (from `stage-1.md` dispatch at 21:44 to `@verifier` sign-off at 22:41).
-- **Model & Token Usage**: Powered by `nvidia/nemotron-3-super-120b-a12b` via NVIDIA NIM (see `usage.json`).
+- **Model & Token Usage**: Powered by `Gemini Helium` via Antigravity (see `usage.json`).
 
 ## 4. Catching & Recovering from Bad Work
 During Task #2 verification, `@verifier` rejected `@builder`'s handoff with **3 reproducible defects** and **2 minor notes**:
